@@ -1393,6 +1393,7 @@ async function obFinish() {
     posthog.capture('onboarding_complete', { has_service: !!sname })
     const av = document.getElementById('topbar-av')
     av.textContent = ME.avatar_initials || name.substring(0,2)
+    setTimeout(() => subscribePush(), 1500)
   } catch(e) {
     toast('Save error — please try again')
     btn.disabled = false; btn.textContent = "Let's go! 🚀"
@@ -2752,8 +2753,8 @@ async function loadProf() {
       <button onclick="openNewAlert()" style="margin-top:10px;width:100%;padding:10px;border-radius:var(--r8);border:1.5px dashed var(--bdm);background:transparent;color:var(--g);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s">+ New alert</button>
     </div>
     <div class="sc">
-      <div class="sc-lbl">מה מעניין אותי</div>
-      <div style="font-size:12px;color:var(--tx3);margin-bottom:10px;line-height:1.5">בחר קטגוריות שתרצה לקבל שירות בהן — המערכת תשתמש בזה לחיבורים חכמים</div>
+      <div class="sc-lbl">What I'm looking for</div>
+      <div style="font-size:12px;color:var(--tx3);margin-bottom:10px;line-height:1.5">Pick categories you'd like to receive — we'll use this for smart matches</div>
       <div id="interests-grid" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         ${CATS.filter(c=>c!=='All').map(c => {
           const on = (me.interests||[]).includes(c)
@@ -2769,16 +2770,16 @@ async function loadProf() {
       <div class="promo b2b" onclick="toast('B2B — coming soon!')"><div class="promo-ico">🏢</div><div><div class="promo-title">B2B</div><div class="promo-sub">switch for companies &amp; communities</div></div></div>
     </div>
     <div class="sc">
-      <div class="sc-lbl">הגדרות</div>
+      <div class="sc-lbl">Settings</div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0">
         <div>
-          <div style="font-size:14px;font-weight:500;color:var(--tx)">🔔 התראות push</div>
+          <div style="font-size:14px;font-weight:500;color:var(--tx)">🔔 Push Notifications</div>
           <div style="font-size:12px;color:var(--tx3);margin-top:2px" id="push-status-label">
-            ${typeof Notification === 'undefined' ? 'לא נתמך בדפדפן זה' : Notification.permission === 'granted' ? 'מופעל' : Notification.permission === 'denied' ? 'נחסם — שנה בהגדרות הדפדפן' : 'כבוי'}
+            ${typeof Notification === 'undefined' ? 'Not supported in this browser' : Notification.permission === 'granted' ? 'Enabled' : Notification.permission === 'denied' ? 'Blocked — change in browser settings' : 'Disabled'}
           </div>
         </div>
         ${typeof Notification === 'undefined' || Notification.permission === 'denied'
-          ? `<span style="font-size:11px;color:var(--tx3)">${typeof Notification === 'undefined' ? '' : 'שנה בדפדפן'}</span>`
+          ? `<span style="font-size:11px;color:var(--tx3)">${typeof Notification === 'undefined' ? '' : 'Change in browser'}</span>`
           : `<label class="push-toggle"><input type="checkbox" id="push-toggle-input" ${Notification.permission === 'granted' ? 'checked' : ''} onchange="togglePushNotif(this)"><span class="push-slider"></span></label>`
         }
       </div>
@@ -3146,10 +3147,10 @@ async function togglePushNotif(input) {
     input.disabled = false
     const lbl = document.getElementById('push-status-label')
     if (Notification.permission === 'granted') {
-      if (lbl) lbl.textContent = 'מופעל'
+      if (lbl) lbl.textContent = 'Enabled'
     } else {
       input.checked = false
-      if (lbl) lbl.textContent = 'כבוי'
+      if (lbl) lbl.textContent = 'Disabled'
     }
   } else {
     await disablePush()
@@ -3165,8 +3166,8 @@ async function disablePush() {
       await sb.from('push_subscriptions').delete().eq('user_id', ME.id).eq('endpoint', sub.endpoint)
     }
     const lbl = document.getElementById('push-status-label')
-    if (lbl) lbl.textContent = 'כבוי'
-    toast('התראות כובו')
+    if (lbl) lbl.textContent = 'Disabled'
+    toast('Notifications disabled')
   } catch(e) {
     console.warn('disablePush:', e.message)
   }
@@ -3174,7 +3175,7 @@ async function disablePush() {
 
 async function testPush() {
   if (!ME) return
-  toast('שולח...')
+  toast('Sending...')
   try {
     const res = await fetch('https://ubrsnymjvgasneeuqewv.supabase.co/functions/v1/send-push', {
       method: 'POST',
@@ -3326,7 +3327,7 @@ async function saveInterests() {
     .map(b => b.dataset.cat)
   await withTimeout(sb.from('profiles').update({ interests: selected }).eq('id', ME.id), 6000)
   if (ME) ME.interests = selected
-  toast('העדפות נשמרו ✓')
+  toast('Preferences saved ✓')
 }
 
 // ── GROUP CHAT ──
@@ -3466,9 +3467,9 @@ async function claimThreeWay(proposalId, userAId, userBId, btn) {
         `${ME.name} רוצה להצטרף — אשר כדי לסגור את העסקה המשולשת`,
         { claim_id: claim.id, user_c_name: ME.name })
     }
-    btn.textContent = '✅ הצטרפת! ממתין לאישור שני הצדדים...'
+    btn.textContent = '✅ Joined! Waiting for both sides to approve...'
     btn.style.background = 'var(--gd)'
-    toast('הצטרפת לעסקה! A ו-B יקבלו הודעה לאשר 🙏')
+    toast('Joined the deal! A & B will be notified to approve 🙏')
     posthog.capture('three_way_claimed', { proposal_id: proposalId })
   } catch(e) {
     btn.disabled = false; btn.textContent = '🔥 Join this deal →'
@@ -3517,9 +3518,9 @@ async function approveThreeWay(claimId, btn) {
       posthog.capture('three_way_completed', { claim_id: claimId })
       setTimeout(() => { loadChatList(); goTab('chat') }, 1500)
     } else {
-      btn.textContent = '✅ אישרת — ממתין לצד השני'
+      btn.textContent = '✅ Approved — waiting for the other side'
       btn.style.background = 'var(--gd)'
-      toast('אישרת! ממתין לאישור הצד השני ⏳')
+      toast('Approved! Waiting for the other side ⏳')
     }
   } catch(e) {
     btn.disabled = false; btn.textContent = '✅ Approve three-way deal'
