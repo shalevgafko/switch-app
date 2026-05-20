@@ -1034,20 +1034,9 @@ if (location.protocol === 'file:') {
 const SB_URL = 'https://ubrsnymjvgasneeuqewv.supabase.co'
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVicnNueW1qdmdhc25lZXVxZXd2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTQxMjQsImV4cCI6MjA5NDE5MDEyNH0.lsX9FHS_buvEUq7T8q4Vrq3tLFbiQJHxRFgssdVICEs'
 
-// Clear expired session before createClient so the client doesn't hang trying to refresh it
-;(function() {
-  try {
-    const k = Object.keys(localStorage).find(k => k.startsWith('sb-') || k.includes('supabase'))
-    if (k) {
-      const s = JSON.parse(localStorage.getItem(k) || '{}')
-      if (s.expires_at && s.expires_at * 1000 < Date.now()) {
-        localStorage.removeItem(k)
-      }
-    }
-  } catch(e) {}
-})()
-
-const sb = supabase.createClient(SB_URL, SB_KEY)
+const sb = supabase.createClient(SB_URL, SB_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+})
 
 // ── STATE ──
 let ME = null
