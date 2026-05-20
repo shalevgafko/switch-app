@@ -323,6 +323,9 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 #auth-cover{position:fixed;inset:0;background:var(--bg);z-index:450;transition:opacity .3s ease;pointer-events:none}
 #auth-cover.fade{opacity:0}
 #auth-cover.hide{display:none}
+#splash-screen{transition:opacity .2s ease}
+#splash-screen.hide{opacity:0;pointer-events:none}
+@keyframes splashBar{from{width:20px;opacity:.4}to{width:44px;opacity:1}}
 
 /* ── ONBOARDING ── */
 #onboard-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;overflow-y:auto;animation:fadeIn .25s ease}
@@ -512,9 +515,13 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 </div>
 
 <div id="auth-cover" class="hide"></div>
+<div id="splash-screen" style="position:fixed;inset:0;background:var(--bg);z-index:600;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+  <div style="font-family:'Inter',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--tx)">switch ⇄</div>
+  <div style="width:32px;height:3px;background:var(--g);border-radius:2px;animation:splashBar 1.2s ease-in-out infinite alternate"></div>
+</div>
 
 <!-- AUTH -->
-<div id="auth-screen">
+<div id="auth-screen" class="hide">
   <div class="auth-logo">
     <div class="logo-arrows"><div class="arr-up"></div><div class="arr-dn"></div></div>
     <div class="logo-txt"><span class="sw">sw</span>itch</div>
@@ -1528,6 +1535,13 @@ document.getElementById('toggle-btn').onclick = () => {
 const AV_BGS = ['#9FE1CB','#CECBF6','#FAC775','#FCA5A5','#93C5FD','#6EE7B7']
 const AV_TCS = ['#085041','#3C3489','#633806','#991B1B','#1E40AF','#065F46']
 
+function hideSplash() {
+  const s = document.getElementById('splash-screen')
+  if (!s || s.classList.contains('hide')) return
+  s.classList.add('hide')
+  setTimeout(() => s.remove(), 250)
+}
+
 sb.auth.onAuthStateChange(async (event, session) => {
   authReady = true
   if (session?.user) {
@@ -1587,6 +1601,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
       av.style.color = ME?.avatar_tc || '#085041'
       posthog.identify(ME.id, { name: ME.name, email: session.user.email })
       checkDeepLink()
+      hideSplash()
       if (ME && !ME.onboarded) {
         showWelcome(ME.name || '')
         authCover.classList.add('hide')
@@ -1615,6 +1630,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
   } else {
     try { Object.keys(localStorage).filter(k=>k.startsWith('sw_me_')).forEach(k=>localStorage.removeItem(k)) } catch(e) {}
     ME = null
+    hideSplash()
     document.getElementById('auth-screen').classList.remove('hide')
     document.getElementById('app-screen').classList.add('hide')
     // Update profile page in case it was loading
