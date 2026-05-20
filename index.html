@@ -1540,9 +1540,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
     av.textContent = session.user.email.substring(0,2).toUpperCase()
     av.style.background = '#9FE1CB'; av.style.color = '#085041'
 
-    // Show cached profile instantly if available
+    // Pre-populate avatar from cache but keep cover visible until session is verified
     const cacheKey = 'sw_me_' + session.user.id
-    try { const cached = localStorage.getItem(cacheKey); if (cached) { ME = JSON.parse(cached); const cav = document.getElementById('topbar-av'); if (ME.avatar_url) cav.innerHTML = `<img src="${ME.avatar_url}" style="width:100%;height:100%;object-fit:cover">`; else cav.textContent = ME.avatar_initials || session.user.email.substring(0,2).toUpperCase(); cav.style.background = ME.avatar_bg||'#9FE1CB'; cav.style.color = ME.avatar_tc||'#085041'; authCover.classList.add('fade'); setTimeout(() => authCover.classList.add('hide'), 300) } } catch(e) {}
+    let hasCachedProfile = false
+    try { const cached = localStorage.getItem(cacheKey); if (cached) { ME = JSON.parse(cached); hasCachedProfile = true; const cav = document.getElementById('topbar-av'); if (ME.avatar_url) cav.innerHTML = `<img src="${ME.avatar_url}" style="width:100%;height:100%;object-fit:cover">`; else cav.textContent = ME.avatar_initials || session.user.email.substring(0,2).toUpperCase(); cav.style.background = ME.avatar_bg||'#9FE1CB'; cav.style.color = ME.avatar_tc||'#085041'; } } catch(e) {}
 
     try {
       const pr = await withTimeout(sb.from('profiles').select('*, services(*)').eq('id', session.user.id).single(), 7000)
@@ -1595,7 +1596,13 @@ sb.auth.onAuthStateChange(async (event, session) => {
       }
     } catch(e) {
       console.error('profile load error:', e)
-      toast(e.isTimeout ? 'Slow connection — please refresh' : 'Error loading profile — please refresh')
+      if (hasCachedProfile) {
+        // Session confirmed valid (onAuthStateChange fired), cache is fine — hide cover silently
+        authCover.classList.add('fade')
+        setTimeout(() => authCover.classList.add('hide'), 300)
+      } else {
+        toast(e.isTimeout ? 'Slow connection — please refresh' : 'Error loading profile — please refresh')
+      }
     }
     loadFeed()
     subscribeNotifs()
