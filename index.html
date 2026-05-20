@@ -1600,13 +1600,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
       }
     } catch(e) {
       console.error('profile load error:', e)
-      if (hasCachedProfile) {
-        // Session confirmed valid (onAuthStateChange fired), cache is fine — hide cover silently
-        authCover.classList.add('fade')
-        setTimeout(() => authCover.classList.add('hide'), 300)
-      } else {
-        toast(e.isTimeout ? 'Slow connection — please refresh' : 'Error loading profile — please refresh')
-      }
+      hideSplash()
+      authCover.classList.add('fade')
+      setTimeout(() => authCover.classList.add('hide'), 300)
+      if (!ME) toast('Connection error — please refresh')
     }
     loadFeed()
     subscribeNotifs()
