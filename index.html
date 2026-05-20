@@ -1768,10 +1768,10 @@ async function openProf(id, focusSvcId) {
   const avEl = document.getElementById('pav-el')
   avEl.style.cssText = `width:56px;height:56px;font-size:19px;background:${u.avatar_bg||'#9FE1CB'};color:${u.avatar_tc||'#085041'};border:3px solid var(--sur);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Inter',sans-serif;font-weight:700`
   avEl.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover">` : (u.avatar_initials||u.name.substring(0,2))
-  document.getElementById('pver-el').innerHTML = u.is_verified ? '<div class="vbadge">✓ Verified</div>' : ''
-  document.getElementById('pname-el').textContent = u.name
+  document.getElementById('pver-el').innerHTML = ''
+  document.getElementById('pname-el').innerHTML = getVerifiedBadge(u.completed_deals,u.avg_rating) + escHtml(u.name) + ` <span style="font-size:13px">${getLevelBadge(u.completed_deals)}</span>`
   document.getElementById('ploc-el').textContent  = u.location ? '📍 ' + u.location : ''
-  document.getElementById('prate-el').textContent = `★ ${u.rating||5} · ${u.deals_count||0} deals`
+  document.getElementById('prate-el').textContent = `★ ${u.avg_rating || u.rating || 5} · ${u.completed_deals || 0} deals`
   document.getElementById('pbio-el').textContent  = u.bio || ''
 
   // ── services section ──
@@ -1939,6 +1939,11 @@ function setStar(n) { selectedStars = n; document.querySelectorAll('.star').forE
 async function submitRate() {
   if (!selectedStars) { toast('Please select a rating'); return }
   await sb.from('reviews').insert({ reviewer_id: ME.id, reviewed_id: rateUserId, request_id: rateReqId, stars: selectedStars, text: document.getElementById('rtxt').value.trim() })
+  const { data: allReviews } = await sb.from('reviews').select('stars').eq('reviewed_id', rateUserId)
+  if (allReviews?.length) {
+    const avg = allReviews.reduce((s, r) => s + r.stars, 0) / allReviews.length
+    await sb.from('profiles').update({ avg_rating: Math.round(avg * 10) / 10 }).eq('id', rateUserId)
+  }
   document.getElementById('rate-modal').classList.remove('on')
   toast('Rating saved! Thank you ✓')
 }
@@ -1961,7 +1966,7 @@ async function openChatByUserId(userId) {
   const av = document.getElementById('chdr-av')
   av.style.cssText = `width:32px;height:32px;font-size:12px;background:${u.avatar_bg||'#9FE1CB'};color:${u.avatar_tc||'#085041'};border-radius:50%`
   av.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : (u.avatar_initials||u.name.substring(0,2))
-  document.getElementById('chdr-name').textContent = u.name
+  document.getElementById('chdr-name').innerHTML = getVerifiedBadge(u.completed_deals,u.avg_rating) + escHtml(u.name) + ` <span style="font-size:12px">${getLevelBadge(u.completed_deals)}</span>`
   document.getElementById('chdr-sub').textContent  = u.location || ''
   document.getElementById('clist-view').classList.add('hide')
   document.getElementById('cwin').classList.remove('hide')
@@ -2416,6 +2421,11 @@ async function markDone(dealId) {
     posthog.capture('deal_completed', { deal_id: dealId })
     await sb.from('messages').insert({ request_id: activeChatReqId, sender_id: ME.id, text: '🎉 Both sides confirmed — deal completed successfully!' })
     if (activeChatOtherId) await notify(activeChatOtherId, 'deal_done', 'Deal completed! 🎉', 'Both sides confirmed — well done!')
+    const myDeals = (ME.completed_deals || 0) + 1
+    await sb.from('profiles').update({ completed_deals: myDeals }).eq('id', ME.id)
+    if (ME) ME.completed_deals = myDeals
+    const { data: op } = await sb.from('profiles').select('completed_deals').eq('id', activeChatOtherId).single()
+    await sb.from('profiles').update({ completed_deals: (op?.completed_deals || 0) + 1 }).eq('id', activeChatOtherId)
   } else {
     await sb.from('messages').insert({ request_id: activeChatReqId, sender_id: ME.id, text: '✅ I marked my side as done — waiting for your confirmation' })
     if (activeChatOtherId) await notify(activeChatOtherId, 'deal_half_done', ME.name + ' finished their side ✅', 'Mark yours too to close the deal')
@@ -2553,7 +2563,7 @@ async function renderCommMember() {
             <div class="card-right">
               <div class="card-user-row">
                 <div class="av" style="width:26px;height:26px;font-size:10px;background:${u.avatar_bg||'#9FE1CB'};color:${u.avatar_tc||'#085041'}">${av}</div>
-                <div><div class="card-uname">${u.name}</div><div class="card-loc">${u.location||''}</div></div>
+                <div><div class="card-uname" style="display:flex;align-items:center;gap:2px">${getVerifiedBadge(u.completed_deals,u.avg_rating)}${u.name}</div><div class="card-loc">${u.location||''}</div></div>
               </div>
               <div class="card-title">${s.name}${u.services.length>1?`<span style="font-size:11px;color:var(--tx3);font-weight:400;margin-right:4px">+${u.services.length-1}</span>`:''}</div>
               <div class="card-desc">${s.description||''}</div>
@@ -2745,9 +2755,9 @@ async function loadProf() {
           <input type="file" accept="image/*" style="display:none" onchange="uploadAvatar(event)">
         </label>
         <div style="flex:1;min-width:0">
-          <div style="font-size:17px;font-weight:700;font-family:'Inter',sans-serif">${me.name}</div>
+          <div style="font-size:17px;font-weight:700;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px">${getVerifiedBadge(me.completed_deals,me.avg_rating)}${me.name} <span style="font-size:14px">${getLevelBadge(me.completed_deals)}</span></div>
           <div style="font-size:13px;color:var(--tx2);margin-top:2px">${me.location||'No location set'}</div>
-          <div style="font-size:12px;color:var(--am);margin-top:3px">★ ${me.rating||5}</div>
+          <div style="font-size:12px;color:var(--am);margin-top:3px">★ ${me.avg_rating || me.rating || 5} · ${me.completed_deals || 0} deals</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
           <button onclick="openEditProfile()" style="background:var(--bg);border:1px solid var(--bdm);border-radius:var(--r8);padding:6px 12px;font-size:12px;color:var(--tx2);cursor:pointer;font-family:inherit;transition:background .15s">✏️ Edit</button>
@@ -2964,6 +2974,20 @@ async function addServ() {
 async function delServ(id) {
   await sb.from('services').delete().eq('id', id)
   toast('Skill removed'); loadProf()
+}
+
+// ── LEVELS & VERIFIED ──
+function getLevelBadge(n) {
+  if (n >= 40) return '👑'
+  if (n >= 30) return '💎'
+  if (n >= 20) return '🔥'
+  if (n >= 10) return '⭐'
+  return '🌱'
+}
+function getVerifiedBadge(n, rating) {
+  if ((n || 0) >= 40 && (rating || 0) >= 4.8)
+    return '<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:var(--g);border-radius:50%;color:#fff;font-size:9px;font-weight:900;margin-right:3px;flex-shrink:0" title="Verified">✓</span>'
+  return ''
 }
 
 // ── RATE LIMITING ──
