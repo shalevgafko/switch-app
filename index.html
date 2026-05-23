@@ -96,7 +96,8 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 
 /* ── FEED CARDS ── */
 .feed-list{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.ocard{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r16);overflow:hidden;cursor:pointer;display:flex;min-height:100px;transition:transform .18s,box-shadow .18s}
+.ocard{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r16);overflow:hidden;cursor:pointer;display:flex;min-height:100px;transition:transform .18s,box-shadow .18s;position:relative}
+.ocard.boosted{border-color:#ff9500;box-shadow:0 0 0 1px #ff950033}
 .ocard:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
 .ocard:active{transform:translateY(0)}
 .card-left{width:108px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;background:#F0F0EC}
@@ -327,6 +328,14 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 #splash-screen.hide{opacity:0;pointer-events:none}
 @keyframes splashBar{from{width:20px;opacity:.4}to{width:44px;opacity:1}}
 
+/* ── OFFLINE BANNER ── */
+#offline-banner{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#18181A;color:#fff;font-size:13px;font-family:'Inter',sans-serif;text-align:center;padding:10px 16px;z-index:700;transition:transform .25s ease;transform:translateX(-50%) translateY(-100%)}
+#offline-banner.show{transform:translateX(-50%) translateY(0)}
+/* ── UPDATE BANNER ── */
+#update-banner{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#18181A;color:#fff;font-size:13px;font-family:'Inter',sans-serif;padding:10px 16px;border-radius:12px;z-index:700;display:none;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.3);white-space:nowrap}
+#update-banner.show{display:flex}
+#update-banner button{background:var(--g);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer}
+
 /* ── ONBOARDING ── */
 #onboard-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;overflow-y:auto;animation:fadeIn .25s ease}
 #onboard-screen.hide{display:none}
@@ -519,6 +528,12 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
   <div style="font-family:'Inter',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--tx)">switch ⇄</div>
   <div style="width:32px;height:3px;background:var(--g);border-radius:2px;animation:splashBar 1.2s ease-in-out infinite alternate"></div>
 </div>
+
+<!-- OFFLINE BANNER -->
+<div id="offline-banner">No internet connection</div>
+
+<!-- UPDATE BANNER -->
+<div id="update-banner"><span>New version available</span><button onclick="location.reload()">Reload</button></div>
 
 <!-- AUTH -->
 <div id="auth-screen" class="hide">
@@ -936,6 +951,28 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 
       <p style="font-weight:700;color:var(--tx);margin-bottom:4px">Changes</p>
       <p>We may update these terms. Continued use of the app after changes constitutes acceptance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- BOOST OVERLAY -->
+<div id="boost-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-end;justify-content:center" onclick="if(event.target===this)closeOverlay('boost-overlay')">
+  <div style="background:var(--sur);border-radius:var(--r20) var(--r20) 0 0;width:100%;max-width:430px;padding:0 0 40px;animation:sup .25s cubic-bezier(.32,.72,0,1)">
+    <div class="handle"></div>
+    <div style="padding:16px 20px 0;text-align:center">
+      <div style="font-size:40px;margin-bottom:8px">🚀</div>
+      <div style="font-family:'Inter',sans-serif;font-size:20px;font-weight:800;color:var(--tx);margin-bottom:6px">Boost your skill</div>
+      <div style="font-size:14px;color:var(--tx2);line-height:1.6;margin-bottom:20px">Your skill appears at the <strong>top of the feed</strong> for 7 days — visible to everyone before non-boosted skills.</div>
+      <div style="background:var(--gl);border-radius:var(--r16);padding:16px;margin-bottom:20px;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:14px;font-weight:600;color:var(--tx)">7-day Boost</span>
+          <span style="font-size:20px;font-weight:800;color:var(--gd);font-family:'Inter',sans-serif">₪19</span>
+        </div>
+        <div style="font-size:12px;color:var(--tx3);line-height:1.6">Top feed placement · Boost badge on your card · Analytics in admin panel</div>
+      </div>
+      <div id="boost-skill-select" style="margin-bottom:16px"></div>
+      <button id="boost-pay-btn" onclick="startBoost()" style="width:100%;background:var(--g);color:#fff;border:none;border-radius:var(--r16);padding:15px;font-size:16px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(29,158,117,.35)">Pay ₪19 — Boost now</button>
+      <button onclick="closeOverlay('boost-overlay')" style="width:100%;background:none;border:none;padding:12px;font-size:14px;color:var(--tx3);cursor:pointer;font-family:inherit;margin-top:4px">Cancel</button>
     </div>
   </div>
 </div>
@@ -1579,6 +1616,8 @@ sb.auth.onAuthStateChange(async (event, session) => {
         }), 7000)
         const cr = await withTimeout(sb.from('profiles').select('*, services(*)').eq('id', session.user.id).single(), 7000)
         profile = cr.data
+        // New user — record referral if they came via invite link
+        recordReferral(session.user.id)
       }
       ME = profile
       try { localStorage.setItem(cacheKey, JSON.stringify(ME)) } catch(e) {}
@@ -1676,8 +1715,12 @@ async function loadFeed() {
     const q = (document.getElementById('si').value || '').trim().toLowerCase()
     let query = sb.from('profiles').select('*, services(*)')
     if (ME?.id) query = query.neq('id', ME.id)
-    let { data: users } = await withTimeout(query, 8000)
-    if (!users) users = []
+    const [usersRes, boostsRes] = await Promise.all([
+      withTimeout(query, 8000),
+      withTimeout(sb.from('boosts').select('service_id').eq('status', 'active').gt('expires_at', new Date().toISOString()), 5000)
+    ])
+    let users = usersRes.data || []
+    const boostedServiceIds = new Set((boostsRes.data || []).map(b => b.service_id).filter(Boolean))
     // Build flat list: one entry per service
     let cards = []
     users.forEach(u => {
@@ -1690,7 +1733,7 @@ async function loadFeed() {
       ;(u.services || []).forEach(svc => {
         const matchCat = activeCat === 'All' || (activeCat === 'Saved' ? isSaved : svc.category === activeCat)
         const matchQ = !q || u.name.toLowerCase().includes(q) || (svc.name+' '+(svc.description||'')).toLowerCase().includes(q)
-        if (matchCat && matchQ) cards.push({ u, svc, isSaved, _dist: u.lat&&u.lng&&sfState.userLat ? haversine(sfState.userLat,sfState.userLng,u.lat,u.lng) : 9999 })
+        if (matchCat && matchQ) cards.push({ u, svc, isSaved, _dist: u.lat&&u.lng&&sfState.userLat ? haversine(sfState.userLat,sfState.userLng,u.lat,u.lng) : 9999, _boosted: boostedServiceIds.has(svc.id) })
       })
     })
     // Sort
@@ -1699,6 +1742,8 @@ async function loadFeed() {
     else if (sfState.sort === 'deals') cards.sort((a,b) => (b.u.deals_count||0)-(a.u.deals_count||0))
     else if (sfState.sort === 'distance') cards.sort((a,b) => a._dist - b._dist)
     else cards.sort((a,b) => new Date(b.svc.created_at||0) - new Date(a.svc.created_at||0))
+    // Boosted skills always float to top
+    cards.sort((a,b) => (b._boosted ? 1 : 0) - (a._boosted ? 1 : 0))
     const list = cards
     if (!list.length) {
       const isFiltered = q || activeCat !== 'All' || sfState.city || sfState.minRating || sfState.minReviews || sfState.minDeals || sfState.withPhoto
@@ -1712,7 +1757,7 @@ async function loadFeed() {
            </div>`
       return
     }
-    feedEl.innerHTML = list.map(({ u, svc, isSaved, _dist }) => {
+    feedEl.innerHTML = list.map(({ u, svc, isSaved, _dist, _boosted }) => {
       const emoji = EMOJIS[svc.category] || '✨'
       const bg    = BGS[svc.category]    || '#F0F0EC'
       const photos = svc.photos || []
@@ -1723,7 +1768,8 @@ async function loadFeed() {
           ? `<img src="${photos[0]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
           : `<span style="font-size:36px">${emoji}</span>`
       const avInner = u.avatar_url ? `<img src="${u.avatar_url}">` : (u.avatar_initials || u.name.substring(0,2))
-      return `<div class="ocard" onclick="openProf('${u.id}','${svc.id}')">
+      return `<div class="ocard${_boosted?' boosted':''}" onclick="openProf('${u.id}','${svc.id}')">
+        ${_boosted ? `<div style="position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#ff9500,#ff5f00);color:#fff;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;font-family:'Inter',sans-serif;z-index:1;letter-spacing:.3px">🚀 BOOSTED</div>` : ''}
         <div class="card-left" style="background:${bg}">${imgInner}</div>
         <div class="card-right">
           <div class="card-user-row">
@@ -2809,6 +2855,17 @@ async function loadProf() {
       <div id="alerts-list"><div style="font-size:13px;color:var(--tx3)">Loading...</div></div>
       <button onclick="openNewAlert()" style="margin-top:10px;width:100%;padding:10px;border-radius:var(--r8);border:1.5px dashed var(--bdm);background:transparent;color:var(--g);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s">+ New alert</button>
     </div>
+    <div class="sc" style="background:linear-gradient(135deg,#E1F5EE,#fff);border-color:#c3e9d8">
+      <div class="sc-lbl">Invite Friends</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--tx);margin-bottom:3px">Earn a deal credit per invite</div>
+          <div style="font-size:12px;color:var(--tx2);line-height:1.5">Each friend who joins via your link = +1 deal toward your next level badge</div>
+          <div id="referral-count" style="font-size:12px;color:var(--g);font-weight:600;margin-top:6px"></div>
+        </div>
+        <button onclick="copyInviteLink()" style="flex-shrink:0;background:var(--g);color:#fff;border:none;border-radius:var(--r12);padding:10px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap">🔗 Invite</button>
+      </div>
+    </div>
     <div class="sc">
       <div class="sc-lbl">What I'm looking for</div>
       <div style="font-size:12px;color:var(--tx3);margin-bottom:10px;line-height:1.5">Pick categories you'd like to receive — we'll use this for smart matches</div>
@@ -2823,7 +2880,7 @@ async function loadProf() {
     <div class="sc">
       <div class="sc-lbl">Perks</div>
       <div class="promo pro" onclick="toast('Pro — coming soon!')"><div class="promo-ico">👑</div><div><div class="promo-title">Upgrade to Pro</div><div class="promo-sub">Stats, unlimited chat, Pro badge</div></div></div>
-      <div class="promo boost" onclick="toast('Boost — coming soon!')"><div class="promo-ico">🚀</div><div><div class="promo-title">Boost your offer</div><div class="promo-sub">Promote your skill to the top of the feed</div></div></div>
+      <div class="promo boost" onclick="openBoostOverlay()"><div class="promo-ico">🚀</div><div><div class="promo-title">Boost your offer</div><div class="promo-sub">₪19 — top of feed for 7 days</div></div></div>
       <div class="promo b2b" onclick="toast('B2B — coming soon!')"><div class="promo-ico">🏢</div><div><div class="promo-title">B2B</div><div class="promo-sub">switch for companies &amp; communities</div></div></div>
     </div>
     <div class="sc">
@@ -2848,6 +2905,17 @@ async function loadProf() {
       <button onclick="openOverlay('terms-overlay')" style="width:100%;background:none;border:none;padding:11px 0;font-size:14px;color:var(--tx2);cursor:pointer;text-align:right;font-family:inherit;display:flex;justify-content:space-between;align-items:center">Terms of Service <span style="color:var(--tx3)">›</span></button>
     </div>`
   loadSearchAlerts()
+  loadReferralCount()
+}
+
+async function loadReferralCount() {
+  const el = document.getElementById('referral-count')
+  if (!el || !ME) return
+  try {
+    const { count } = await sb.from('referrals').select('*', { count: 'exact', head: true }).eq('referrer_id', ME.id)
+    if (count > 0) el.textContent = `${count} friend${count === 1 ? '' : 's'} joined via your link`
+    else el.textContent = 'No invites yet — share your link!'
+  } catch(e) {}
 }
 
 async function openMyDeals() {
@@ -3493,6 +3561,122 @@ function formatTimeAgo(iso) {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {})
+}
+
+// ── BOOST / PAYMENTS ──
+function openBoostOverlay() {
+  if (!ME) { toast('Please sign in first'); return }
+  const svcs = ME.services || []
+  const sel = document.getElementById('boost-skill-select')
+  if (svcs.length > 1) {
+    sel.innerHTML = `<select id="boost-service-sel" style="width:100%;padding:10px 12px;border:1.5px solid var(--bdm);border-radius:var(--r12);font-size:14px;background:var(--bg);color:var(--tx);margin-bottom:4px;font-family:inherit">
+      ${svcs.map(s => `<option value="${s.id}" data-name="${s.name}">${s.name}</option>`).join('')}
+    </select>`
+  } else if (svcs.length === 1) {
+    sel.innerHTML = `<div style="font-size:13px;color:var(--tx2);margin-bottom:8px;padding:8px 12px;background:var(--bg);border-radius:var(--r8)">Boosting: <strong>${svcs[0].name}</strong></div>`
+  } else {
+    sel.innerHTML = `<div style="font-size:13px;color:var(--tx3);margin-bottom:8px">Add a skill first before boosting</div>`
+    document.getElementById('boost-pay-btn').disabled = true
+    document.getElementById('boost-pay-btn').style.opacity = '0.4'
+  }
+  openOverlay('boost-overlay')
+}
+
+async function startBoost() {
+  if (!ME) return
+  const btn = document.getElementById('boost-pay-btn')
+  btn.disabled = true; btn.textContent = 'Redirecting to payment...'
+  try {
+    const svcs = ME.services || []
+    const selEl = document.getElementById('boost-service-sel')
+    const serviceId = selEl ? selEl.value : (svcs[0]?.id || null)
+    const serviceName = selEl ? selEl.options[selEl.selectedIndex]?.dataset.name : (svcs[0]?.name || 'My Skill')
+    const { data: { session } } = await sb.auth.getSession()
+    const res = await fetch('https://ubrsnymjvgasneeuqewv.supabase.co/functions/v1/create-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+      body: JSON.stringify({ service_id: serviceId, service_name: serviceName })
+    })
+    const data = await res.json()
+    if (data.url) {
+      location.href = data.url
+    } else {
+      throw new Error(data.error || 'Payment setup failed')
+    }
+  } catch(e) {
+    toast('Error: ' + e.message)
+    btn.disabled = false; btn.textContent = 'Pay ₪19 — Boost now'
+  }
+}
+
+// Handle redirect back from Stripe
+;(function() {
+  if (new URLSearchParams(location.search).get('boost') === 'success') {
+    // Clean URL without reload
+    history.replaceState(null, '', location.pathname)
+    setTimeout(() => toast('Boost activated! Your skill is now at the top of the feed 🚀'), 2000)
+  }
+})()
+
+// ── REFERRAL SYSTEM ──
+// Capture ref param on page load
+;(function() {
+  const ref = new URLSearchParams(location.search).get('ref')
+  if (ref && ref.length === 36) {
+    try { localStorage.setItem('switch_ref', ref) } catch(e) {}
+  }
+})()
+
+async function recordReferral(newUserId) {
+  const referrerId = localStorage.getItem('switch_ref')
+  if (!referrerId || referrerId === newUserId) return
+  try {
+    localStorage.removeItem('switch_ref')
+    const { error } = await sb.from('referrals').insert({ referrer_id: referrerId, referred_id: newUserId })
+    if (!error) {
+      // Reward referrer: +1 completed_deal toward their next level
+      await sb.rpc('increment_completed_deals', { uid: referrerId, delta: 1 }).catch(() => {
+        // Fallback if RPC not created yet
+        sb.from('profiles').select('completed_deals').eq('id', referrerId).single()
+          .then(({ data }) => data && sb.from('profiles').update({ completed_deals: (data.completed_deals || 0) + 1 }).eq('id', referrerId))
+      })
+      notify(referrerId, 'referral', 'New member joined!', 'Someone joined switch using your invite link. +1 deal credit!', null, 'referral', location.origin + location.pathname)
+    }
+  } catch(e) {}
+}
+
+function getInviteLink() {
+  return `${location.origin}${location.pathname}?ref=${ME?.id}`
+}
+
+function copyInviteLink() {
+  const url = getInviteLink()
+  if (navigator.share) {
+    navigator.share({ title: 'Join me on switch', text: 'Trade skills, not cash. Join switch:', url }).catch(() => {})
+  } else {
+    navigator.clipboard.writeText(url).then(() => toast('Invite link copied! 🔗'))
+  }
+}
+
+// ── OFFLINE DETECTION ──
+;(function() {
+  const banner = document.getElementById('offline-banner')
+  function setOffline(offline) {
+    banner.classList.toggle('show', offline)
+  }
+  window.addEventListener('online', () => setOffline(false))
+  window.addEventListener('offline', () => setOffline(true))
+  if (!navigator.onLine) setOffline(true)
+})()
+
+// ── SW UPDATE NOTIFICATION ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data?.type === 'SW_UPDATED') {
+      const el = document.getElementById('update-banner')
+      if (el) el.classList.add('show')
+    }
+  })
 }
 
 // ── INTERESTS ──

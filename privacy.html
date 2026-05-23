@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>switch — Privacy Policy & Terms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Heebo:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --g: #1D9E75;
+      --gd: #085041;
+      --bg: #F7F6F2;
+      --sur: #fff;
+      --tx: #18181A;
+      --tx2: #52524E;
+      --tx3: #A0A09A;
+      --bd: #EBEBEB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); font-family: 'Heebo', sans-serif; color: var(--tx2); line-height: 1.7; }
+    .header {
+      background: var(--sur);
+      border-bottom: 1px solid var(--bd);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 800; color: var(--tx); letter-spacing: -0.5px; }
+    .logo span { color: var(--g); }
+    .container { max-width: 680px; margin: 0 auto; padding: 32px 24px 80px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 32px; }
+    .tab {
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: none;
+      background: var(--sur);
+      color: var(--tx3);
+      border: 1px solid var(--bd);
+      transition: all .15s;
+    }
+    .tab.active { background: var(--g); color: #fff; border-color: var(--g); }
+    .section { display: none; }
+    .section.active { display: block; }
+    h1 { font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 800; color: var(--tx); margin-bottom: 6px; }
+    .date { font-size: 12px; color: var(--tx3); margin-bottom: 28px; }
+    h2 { font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700; color: var(--tx); margin: 22px 0 6px; }
+    p { font-size: 14px; margin-bottom: 14px; }
+    a { color: var(--g); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--g); font-family: 'Inter', sans-serif; margin-bottom: 24px; text-decoration: none; }
+    .back:hover { text-decoration: none; opacity: .8; }
+    @media (max-width: 480px) {
+      .container { padding: 24px 16px 80px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="https://shalevgafko.github.io/switch-app" class="logo">switch <span>⇄</span></a>
+  </div>
+
+  <div class="container">
+    <a href="https://shalevgafko.github.io/switch-app" class="back">← Back to app</a>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('privacy')">Privacy Policy</button>
+      <button class="tab" onclick="showTab('terms')">Terms of Service</button>
+    </div>
+
+    <!-- PRIVACY POLICY -->
+    <div id="privacy" class="section active">
+      <h1>Privacy Policy</h1>
+      <p class="date">Last updated: May 2026</p>
+
+      <h2>What we collect</h2>
+      <p>When you sign up, we collect your email address and the profile information you choose to share (name, location, bio, skills). We also collect messages you send through the platform and details of any skill-swap deals you create.</p>
+
+      <h2>How we use it</h2>
+      <p>Your data is used solely to operate switch — to show your profile to other users, enable messaging, and facilitate skill swaps. We send you a welcome email when you join and may send important service updates. We never sell your data to third parties.</p>
+
+      <h2>Analytics</h2>
+      <p>We use PostHog to understand how the app is used (which features are popular, where users drop off). This data is aggregated and does not include message content or deal details.</p>
+
+      <h2>Data storage</h2>
+      <p>All data is stored on Supabase (hosted in the EU). We use industry-standard security practices including row-level security policies on all database tables.</p>
+
+      <h2>Push notifications</h2>
+      <p>If you opt in to push notifications, we store your browser's push subscription endpoint to deliver notifications about messages and deal updates. You can revoke this permission at any time in your browser settings.</p>
+
+      <h2>Your rights</h2>
+      <p>You can delete your account and all associated data at any time by contacting us. You can edit your profile information directly in the app.</p>
+
+      <h2>Contact</h2>
+      <p>Questions? Email us at <a href="mailto:shalevgafko@gmail.com">shalevgafko@gmail.com</a></p>
+    </div>
+
+    <!-- TERMS OF SERVICE -->
+    <div id="terms" class="section">
+      <h1>Terms of Service</h1>
+      <p class="date">Last updated: May 2026</p>
+
+      <h2>What switch is</h2>
+      <p>switch is a platform for peer-to-peer skill swaps. Users offer services and exchange them with other users — no money changes hands on the platform. switch is a facilitator only; we are not a party to any deal between users.</p>
+
+      <h2>Your responsibilities</h2>
+      <p>You are responsible for the accuracy of your profile and the services you offer. You agree to complete deals you commit to. You must not use switch for anything illegal, harmful, or deceptive.</p>
+
+      <h2>Content</h2>
+      <p>You own the content you post. By posting, you grant switch a licence to display it to other users. We reserve the right to remove content that violates these terms or our community guidelines.</p>
+
+      <h2>Deals between users</h2>
+      <p>switch is not responsible for the outcome of deals between users. If a deal goes wrong, we provide a dispute-reporting system, but we cannot guarantee resolution. Use good judgement before committing to a swap.</p>
+
+      <h2>Account termination</h2>
+      <p>We reserve the right to suspend or terminate accounts that repeatedly violate these terms. You can close your account at any time by contacting us at <a href="mailto:shalevgafko@gmail.com">shalevgafko@gmail.com</a>.</p>
+
+      <h2>Changes</h2>
+      <p>We may update these terms. Continued use of the app after changes constitutes acceptance.</p>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['privacy','terms'][i] === tab))
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+      document.getElementById(tab).classList.add('active')
+    }
+  </script>
+</body>
+</html>

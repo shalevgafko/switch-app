@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>switch — swap skills, not cash</title>
+  <meta name="description" content="Trade what you know for what you need. switch connects people who want to barter skills — no money involved.">
+  <meta property="og:title" content="switch — swap skills, not cash">
+  <meta property="og:description" content="Trade what you know for what you need. Find someone who can teach you guitar, fix your website, or cook a meal — and offer something in return.">
+  <meta property="og:image" content="https://shalevgafko.github.io/switch-app/og.png">
+  <meta property="og:url" content="https://shalevgafko.github.io/switch-app/landing.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Heebo:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --g: #1D9E75;
+      --gd: #085041;
+      --gl: #E1F5EE;
+      --bg: #F7F6F2;
+      --sur: #fff;
+      --tx: #18181A;
+      --tx2: #52524E;
+      --tx3: #A0A09A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); font-family: 'Heebo', sans-serif; color: var(--tx); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--sur);
+      border-bottom: 1px solid #EBEBEB;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-logo { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 800; color: var(--tx); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--g); }
+    .nav-cta {
+      background: var(--g);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 9px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background .15s;
+    }
+    .nav-cta:hover { background: var(--gd); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 64px 24px 48px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gl);
+      color: var(--gd);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(36px, 8vw, 56px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      color: var(--tx);
+      margin-bottom: 20px;
+    }
+    .hero h1 em { color: var(--g); font-style: normal; }
+    .hero p {
+      font-size: 18px;
+      color: var(--tx2);
+      line-height: 1.6;
+      margin-bottom: 36px;
+      font-family: 'Heebo', sans-serif;
+    }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--g);
+      color: #fff;
+      border: none;
+      border-radius: 28px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all .15s;
+      box-shadow: 0 4px 20px rgba(29,158,117,.35);
+    }
+    .btn-primary:hover { background: var(--gd); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(29,158,117,.45); }
+    .btn-secondary {
+      background: var(--sur);
+      color: var(--tx);
+      border: 1.5px solid #EBEBEB;
+      border-radius: 28px;
+      padding: 15px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all .15s;
+    }
+    .btn-secondary:hover { border-color: var(--g); color: var(--g); }
+
+    /* HOW IT WORKS */
+    .section { padding: 64px 24px; max-width: 800px; margin: 0 auto; }
+    .section-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .section h2 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-align: center;
+      margin-bottom: 48px;
+      color: var(--tx);
+    }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .step {
+      background: var(--sur);
+      border-radius: 20px;
+      padding: 28px 24px;
+      border: 1px solid #EBEBEB;
+    }
+    .step-num {
+      width: 40px;
+      height: 40px;
+      background: var(--gl);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--g);
+      margin-bottom: 16px;
+    }
+    .step h3 { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 14px; color: var(--tx2); line-height: 1.6; }
+
+    /* CATEGORIES */
+    .cats { background: var(--sur); border-radius: 24px; padding: 32px 24px; border: 1px solid #EBEBEB; }
+    .cat-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+    .cat-tag {
+      background: var(--bg);
+      border: 1.5px solid #EBEBEB;
+      border-radius: 24px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--tx2);
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* LEVELS */
+    .levels { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+    .level {
+      background: var(--sur);
+      border: 1.5px solid #EBEBEB;
+      border-radius: 16px;
+      padding: 16px 20px;
+      text-align: center;
+      min-width: 100px;
+    }
+    .level-icon { font-size: 28px; margin-bottom: 6px; }
+    .level-name { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; color: var(--tx); }
+    .level-req { font-size: 11px; color: var(--tx3); margin-top: 2px; }
+
+    /* CTA BOTTOM */
+    .cta-bottom {
+      background: linear-gradient(135deg, #1D9E75, #085041);
+      padding: 64px 24px;
+      text-align: center;
+    }
+    .cta-bottom h2 {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .cta-bottom p { font-size: 17px; color: rgba(255,255,255,.8); margin-bottom: 32px; }
+    .btn-white {
+      background: #fff;
+      color: var(--gd);
+      border: none;
+      border-radius: 28px;
+      padding: 16px 36px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all .15s;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      color: var(--tx3);
+      border-top: 1px solid #EBEBEB;
+    }
+    footer a { color: var(--tx3); text-decoration: none; }
+    footer a:hover { color: var(--g); }
+
+    @media (max-width: 480px) {
+      .hero { padding: 48px 20px 40px; }
+      .section { padding: 48px 20px; }
+      .steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">switch <span>⇄</span></div>
+    <a href="https://shalevgafko.github.io/switch-app" class="nav-cta">Open App</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge">Free · No money · Just skills</div>
+    <h1>swap skills,<br><em>not cash</em></h1>
+    <p>Connect with people who want to trade what they know. Teach English, learn design. Fix a website, get cooking lessons. No money — just skills.</p>
+    <div class="hero-btns">
+      <a href="https://shalevgafko.github.io/switch-app" class="btn-primary">Start swapping — it's free</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">How it works</div>
+    <h2>Three steps to your first swap</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Post your skill</h3>
+        <p>Add what you can offer — photography, coding, yoga, cooking, languages, or anything you're good at.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Find a match</h3>
+        <p>Browse skills others offer. When you find someone interesting, open a chat and propose a swap.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Make the deal</h3>
+        <p>Agree on what each person gives and gets, set a deadline, and do the swap. Then leave a review.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="cats">
+      <div class="section-label" style="text-align:left">Categories</div>
+      <h2 style="text-align:left;font-size:22px;margin-bottom:0">What people trade on switch</h2>
+      <div class="cat-grid">
+        <span class="cat-tag">🎵 Music</span>
+        <span class="cat-tag">🎨 Arts & Design</span>
+        <span class="cat-tag">💻 Technology</span>
+        <span class="cat-tag">🌍 Languages</span>
+        <span class="cat-tag">🏋️ Sports & Fitness</span>
+        <span class="cat-tag">🍳 Food & Cooking</span>
+        <span class="cat-tag">🩺 Health & Wellness</span>
+        <span class="cat-tag">📸 Photography</span>
+        <span class="cat-tag">✍️ Writing</span>
+        <span class="cat-tag">📐 Architecture</span>
+        <span class="cat-tag">🎬 Video</span>
+        <span class="cat-tag">+ many more</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="section-label">Levels</div>
+    <h2>Earn your reputation</h2>
+    <div class="levels">
+      <div class="level"><div class="level-icon">🌱</div><div class="level-name">Beginner</div><div class="level-req">0 deals</div></div>
+      <div class="level"><div class="level-icon">⭐</div><div class="level-name">Rising</div><div class="level-req">10 deals</div></div>
+      <div class="level"><div class="level-icon">🔥</div><div class="level-name">Pro</div><div class="level-req">20 deals</div></div>
+      <div class="level"><div class="level-icon">💎</div><div class="level-name">Expert</div><div class="level-req">30 deals</div></div>
+      <div class="level"><div class="level-icon">👑</div><div class="level-name">Legend</div><div class="level-req">40 deals</div></div>
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--tx3);margin-top:16px">Complete 40 deals with a 4.8+ rating to earn the verified badge</p>
+  </div>
+
+  <div class="cta-bottom">
+    <h2>Ready to swap?</h2>
+    <p>Join switch for free and start trading skills today.</p>
+    <a href="https://shalevgafko.github.io/switch-app" class="btn-white">Open switch ⇄</a>
+  </div>
+
+  <footer>
+    <p>
+      <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp;
+      <a href="privacy.html?tab=terms">Terms of Service</a> &nbsp;·&nbsp;
+      <a href="mailto:shalevgafko@gmail.com">Contact</a>
+    </p>
+    <p style="margin-top:8px">© 2026 switch</p>
+  </footer>
+
+  <script>
+    // Terms tab deep link
+    if (new URLSearchParams(location.search).get('tab') === 'terms') {
+      location.href = 'privacy.html?tab=terms'
+    }
+  </script>
+</body>
+</html>
