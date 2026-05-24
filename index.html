@@ -400,6 +400,145 @@ html,body{height:100%;background:var(--bg);color:var(--tx);-webkit-font-smoothin
 .notif-body{font-size:12px;color:var(--tx2);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notif-time{font-size:11px;color:var(--tx3);margin-top:3px}
 .notif-empty{text-align:center;padding:32px 16px;color:var(--tx3);font-size:13px}
+
+/* ── DESIGN REFINEMENT ── */
+:root{
+  --sh1:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
+  --sh2:0 4px 12px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.06);
+  --sh3:0 8px 24px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.06);
+  --sh-g:0 4px 16px rgba(29,158,117,.28);
+  --sh-g2:0 8px 24px rgba(29,158,117,.22);
+  --trans:cubic-bezier(.32,.72,0,1);
+}
+
+/* topbar: frosted glass depth */
+.topbar{
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 1px 0 rgba(0,0,0,.07),var(--sh1);
+  border-bottom:none;
+}
+
+/* bottom nav: elevated with top shadow */
+.bnav{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow:0 -1px 0 rgba(0,0,0,.06),0 -4px 16px rgba(0,0,0,.06);
+  border-top:none;
+}
+/* active nav item: green dot indicator */
+.nbt.on::after{
+  content:'';
+  position:absolute;
+  bottom:4px;
+  left:50%;
+  transform:translateX(-50%);
+  width:4px;height:4px;
+  border-radius:50%;
+  background:var(--g);
+}
+
+/* feed cards: richer depth + smoother lift */
+.ocard{
+  box-shadow:var(--sh1);
+  transition:transform .2s var(--trans),box-shadow .2s var(--trans);
+  border-color:rgba(0,0,0,.06);
+}
+.ocard:hover{
+  transform:translateY(-3px) scale(1.005);
+  box-shadow:var(--sh3);
+  border-color:rgba(0,0,0,.09);
+}
+.ocard:active{transform:translateY(0) scale(.99);box-shadow:var(--sh1)}
+
+/* primary button: gradient + glow + scale */
+.btn-g,.btn-main,.ob-next,.bacc{
+  background:linear-gradient(165deg,#22b585 0%,#1D9E75 55%,#178a65 100%);
+  box-shadow:var(--sh-g);
+  transition:transform .15s var(--trans),box-shadow .15s var(--trans),background .15s;
+}
+.btn-g:hover,.btn-main:hover:not(.sent),.ob-next:hover:not(:disabled),.bacc:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--sh-g2);
+  background:linear-gradient(165deg,#26c491 0%,#20a87e 55%,#1a9570 100%);
+}
+.btn-g:active,.btn-main:active,.ob-next:active,.bacc:active{
+  transform:scale(.97);
+  box-shadow:0 2px 8px rgba(29,158,117,.2);
+}
+.btn-main.sent{background:var(--gl);box-shadow:none;transform:none}
+
+/* send button */
+.sendb{
+  background:linear-gradient(165deg,#22b585,#178a65);
+  box-shadow:0 2px 8px rgba(29,158,117,.3);
+  transition:transform .15s var(--trans),box-shadow .15s;
+}
+.sendb:hover{transform:scale(1.08);box-shadow:0 4px 12px rgba(29,158,117,.35)}
+.sendb:active{transform:scale(.95)}
+
+/* inputs: cleaner focus ring */
+.fg input:focus,
+.edit-fg input:focus,.edit-fg textarea:focus,
+.ob-fg input:focus,.ob-fg textarea:focus,.ob-fg select:focus,
+.sbar input:focus,.cinp input:focus,.alert-inp:focus{
+  border-color:var(--g);
+  box-shadow:0 0 0 3px rgba(29,158,117,.12);
+  background:#fff;
+}
+
+/* auth card: richer shadow */
+.auth-card{box-shadow:var(--sh3)}
+
+/* profile sheet cards: subtle depth */
+.sc,.rcard,.citem,.deal-citem{box-shadow:var(--sh1)}
+.citem:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.deal-citem:hover{box-shadow:0 6px 20px rgba(29,158,117,.14)}
+
+/* category pills: sharper active state */
+.chip.on,.cpill,.sf-pill.on,.ob-cat.on,.af-chip{
+  box-shadow:0 2px 8px rgba(29,158,117,.2);
+}
+
+/* hero banner: richer shadow */
+.hero{box-shadow:0 6px 24px rgba(29,158,117,.28)}
+
+/* avatar: subtle ring */
+.topbar-av{
+  box-shadow:0 0 0 2px rgba(29,158,117,.18);
+  transition:transform .15s,box-shadow .15s;
+}
+.topbar-av:hover{transform:scale(1.1);box-shadow:0 0 0 3px rgba(29,158,117,.3)}
+
+/* deal chat card: gradient hint */
+.deal-citem{
+  background:linear-gradient(135deg,rgba(29,158,117,.04) 0%,#fff 50%);
+}
+
+/* notification panel: stronger shadow */
+.notif-panel{box-shadow:var(--sh3),0 0 0 1px rgba(0,0,0,.05)}
+
+/* toast: refined */
+.toast{
+  box-shadow:0 4px 20px rgba(0,0,0,.22);
+  border-radius:var(--r20);
+  font-weight:500;
+}
+
+/* community hero: richer depth */
+.comm-hero{box-shadow:0 6px 24px rgba(60,52,137,.22)}
+
+/* section card inside profile page */
+.sc{border-color:rgba(0,0,0,.06)}
+
+/* reduced motion safety */
+@media(prefers-reduced-motion:reduce){
+  .ocard,.btn-g,.btn-main,.ob-next,.bacc,.sendb,.topbar-av,.citem,.deal-citem,.promo{
+    transition:none!important;transform:none!important;
+  }
+}
 </style>
 </head>
 <body>
