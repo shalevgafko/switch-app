@@ -1707,42 +1707,36 @@ function hideSplash() {
   setTimeout(() => s.remove(), 250)
 }
 
+let _authVersion = 0
 sb.auth.onAuthStateChange(async (event, session) => {
+  const myVer = ++_authVersion
   authReady = true
   if (session?.user) {
-    // Show app + cover immediately — cover prevents flash while profile loads
+    // auth-cover hides app while profile loads — app-screen revealed only after confirmed
     document.getElementById('auth-screen').classList.add('hide')
-    document.getElementById('app-screen').classList.remove('hide')
     const authCover = document.getElementById('auth-cover')
     authCover.classList.remove('hide')
+    authCover.classList.remove('fade')
     const splashMinWait = new Promise(res => setTimeout(res, 1500))
     const av = document.getElementById('topbar-av')
     av.textContent = session.user.email.substring(0,2).toUpperCase()
     av.style.background = '#9FE1CB'; av.style.color = '#085041'
 
-    // Pre-populate avatar from cache but keep cover visible until session is verified
     const cacheKey = 'sw_me_' + session.user.id
     let hasCachedProfile = false
     try { const cached = localStorage.getItem(cacheKey); if (cached) { ME = JSON.parse(cached); hasCachedProfile = true; const cav = document.getElementById('topbar-av'); if (ME.avatar_url) cav.innerHTML = `<img src="${ME.avatar_url}" style="width:100%;height:100%;object-fit:cover">`; else cav.textContent = ME.avatar_initials || session.user.email.substring(0,2).toUpperCase(); cav.style.background = ME.avatar_bg||'#9FE1CB'; cav.style.color = ME.avatar_tc||'#085041'; } } catch(e) {}
 
     try {
       const pr = await withTimeout(sb.from('profiles').select('*, services(*)').eq('id', session.user.id).single(), 7000)
+      if (myVer !== _authVersion) return
       let profile = pr.data
-      // Check ban status
       if (profile?.is_banned) {
-        await sb.auth.signOut()
-        document.getElementById('auth-screen').classList.remove('hide')
-        document.getElementById('app-screen').classList.add('hide')
-        toast('Your account is permanently banned. Contact: support@switch-app.co')
-        return
+        await sb.auth.signOut(); return
       }
       if (profile?.ban_until && new Date(profile.ban_until) > new Date()) {
         const until = new Date(profile.ban_until).toLocaleString('en-US')
-        await sb.auth.signOut()
-        document.getElementById('auth-screen').classList.remove('hide')
-        document.getElementById('app-screen').classList.add('hide')
         toast(`Your account is temporarily banned until ${until}`)
-        return
+        await sb.auth.signOut(); return
       }
       if (!profile) {
         const meta = session.user.user_metadata || {}
@@ -1753,9 +1747,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
           id: session.user.id, name, avatar_initials: initials,
           avatar_bg: AV_BGS[idx], avatar_tc: AV_TCS[idx]
         }), 7000)
+        if (myVer !== _authVersion) return
         const cr = await withTimeout(sb.from('profiles').select('*, services(*)').eq('id', session.user.id).single(), 7000)
+        if (myVer !== _authVersion) return
         profile = cr.data
-        // New user — record referral if they came via invite link
         recordReferral(session.user.id)
       }
       ME = profile
@@ -1770,7 +1765,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
       posthog.identify(ME.id, { name: ME.name, email: session.user.email })
       checkDeepLink()
       await splashMinWait
+      if (myVer !== _authVersion) return
       hideSplash()
+      // Reveal app only after profile confirmed — prevents flash of home before login
+      document.getElementById('app-screen').classList.remove('hide')
       if (ME && !ME.onboarded) {
         showWelcome(ME.name || '')
         authCover.classList.add('hide')
@@ -1780,11 +1778,18 @@ sb.auth.onAuthStateChange(async (event, session) => {
       }
     } catch(e) {
       console.error('profile load error:', e)
+      if (myVer !== _authVersion) return
       await splashMinWait
       hideSplash()
+      if (!hasCachedProfile && !ME) {
+        // Can't verify identity — fall back to login
+        await sb.auth.signOut(); return
+      }
+      document.getElementById('app-screen').classList.remove('hide')
       authCover.classList.add('fade')
       setTimeout(() => authCover.classList.add('hide'), 300)
-      if (!ME) toast('Connection error — please refresh')
+      // Bug 2: don't show error toast on fresh login — user clearly has connectivity
+      if (!ME && event !== 'SIGNED_IN') toast('Connection error — please refresh')
     }
     loadFeed()
     subscribeNotifs()
@@ -1798,9 +1803,11 @@ sb.auth.onAuthStateChange(async (event, session) => {
     try { Object.keys(localStorage).filter(k=>k.startsWith('sw_me_')).forEach(k=>localStorage.removeItem(k)) } catch(e) {}
     ME = null
     hideSplash()
-    document.getElementById('auth-screen').classList.remove('hide')
+    // Reset cover in case a previous if-branch left it visible
+    const ac = document.getElementById('auth-cover')
+    if (ac) { ac.classList.add('hide'); ac.classList.remove('fade') }
     document.getElementById('app-screen').classList.add('hide')
-    // Update profile page in case it was loading
+    document.getElementById('auth-screen').classList.remove('hide')
     const pp = document.getElementById('profpage')
     if (pp) pp.innerHTML = ''
   }
@@ -2052,7 +2059,7 @@ async function sendReq(toId, toName) {
   document.getElementById('pintbtn').className = 'btn-main sent'
   document.getElementById('pintbtn').onclick = null
   toast(`Request sent to ${toName}!`)
-  await notify(toId, 'new_request', 'New swap request', `${ME.name} wants to swap skills with you`)
+  await notify(toId, 'new_request', 'New swap request', `${ME.name} wants to swap skills with you`, { from_user: ME.id })
 }
 
 // ── REQUESTS ──
@@ -2122,6 +2129,27 @@ async function declineReq(reqId) {
       'המערכת מחפשת גורם שלישי שיעזור לעסקה לקרות. אם נמצא מישהו — תקבל הודעה 🔍')
     searchThreeWay(reqData.from_user, ME.id).catch(() => {})
   }
+}
+
+async function acceptFromNotif(fromUserId, btn) {
+  btn.disabled = true; btn.textContent = '...'
+  const { data: req } = await sb.from('requests')
+    .select('id, from_profile:profiles!requests_from_user_fkey(name)')
+    .eq('from_user', fromUserId).eq('to_user', ME.id).eq('status', 'pending').single()
+  if (!req) { toast('Request not found or already handled'); btn.disabled = false; btn.textContent = '✓ Accept'; return }
+  await acceptReq(req.id, req.from_profile?.name || 'User', fromUserId)
+  document.getElementById('notif-panel').classList.add('hide')
+  goTab('req')
+}
+
+async function declineFromNotif(fromUserId, btn) {
+  btn.disabled = true; btn.textContent = '...'
+  const { data: req } = await sb.from('requests')
+    .select('id').eq('from_user', fromUserId).eq('to_user', ME.id).eq('status', 'pending').single()
+  if (!req) { toast('Request not found or already handled'); btn.disabled = false; btn.textContent = 'Decline'; return }
+  await declineReq(req.id)
+  const item = btn.closest('.notif-item')
+  if (item) { item.style.opacity = '0.45'; item.style.pointerEvents = 'none' }
 }
 
 // ── RATING ──
@@ -2197,18 +2225,28 @@ async function loadChatList() {
   if (!ME) return
   const clistEl = document.getElementById('clist')
 
-  const [reqRes, dealRes] = await Promise.all([
+  const [reqRes, dealRes, pendingRes] = await Promise.all([
     sb.from('requests')
       .select('id, from_user, to_user, from_profile:profiles!requests_from_user_fkey(*), to_profile:profiles!requests_to_user_fkey(*)')
       .or(`from_user.eq.${ME.id},to_user.eq.${ME.id}`)
       .eq('status','confirmed'),
     sb.from('deals')
       .select('request_id, status, creator_id, other_id, my_offer, their_offer, creator_done, other_done, other_approved, last_editor_id')
-      .or(`creator_id.eq.${ME.id},other_id.eq.${ME.id}`)
+      .or(`creator_id.eq.${ME.id},other_id.eq.${ME.id}`),
+    sb.from('requests').select('id', { count: 'exact', head: true }).eq('to_user', ME.id).eq('status', 'pending')
   ])
   const list = reqRes.data || []
+  const pendingCount = pendingRes.count || 0
+
+  // Pending requests banner (like Instagram follow requests)
+  const pendingBanner = pendingCount > 0
+    ? `<div onclick="goTab('req')" style="margin:10px 12px 4px;background:var(--gl);border:1.5px solid var(--g);border-radius:var(--r12);padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🤝</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--gd)">${pendingCount} pending request${pendingCount>1?'s':''}</div><div style="font-size:12px;color:var(--gd);margin-top:1px;opacity:.8">Tap to review and accept →</div></div>
+      </div>` : ''
+
   if (!list.length) {
-    clistEl.innerHTML = `<div style="padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
+    clistEl.innerHTML = pendingBanner + `<div style="padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
       <div style="font-size:48px">💬</div>
       <div style="font-size:17px;font-weight:700;color:var(--tx);font-family:'Inter',sans-serif">No chats yet</div>
       <div style="font-size:14px;color:var(--tx2);line-height:1.6;max-width:260px">Find a skill you need and send a request — when they accept, a chat opens here.</div>
@@ -2305,7 +2343,7 @@ async function loadChatList() {
     </div>`
   }
 
-  let html = ''
+  let html = pendingBanner
 
   if (activeDeals.length) {
     html += `<div class="chat-sec-hdr">
@@ -3651,12 +3689,23 @@ async function renderNotifs() {
   list.innerHTML = notifs.map(n => {
     const d = n.data || {}
     let btn = ''
+    let navAction = ''
     if (n.type === 'three_way_opportunity' && d.proposal_id) {
-      btn = `<button onclick="claimThreeWay('${d.proposal_id}','${d.user_a_id||''}','${d.user_b_id||''}',this)" style="margin-top:8px;width:100%;padding:9px;border-radius:var(--r8);background:var(--g);color:#fff;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">🔥 Join this deal →</button>`
+      btn = `<button onclick="event.stopPropagation();claimThreeWay('${d.proposal_id}','${d.user_a_id||''}','${d.user_b_id||''}',this)" style="margin-top:8px;width:100%;padding:9px;border-radius:var(--r8);background:var(--g);color:#fff;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">🔥 Join this deal →</button>`
     } else if (n.type === 'three_way_pending_approval' && d.claim_id) {
-      btn = `<button onclick="approveThreeWay('${d.claim_id}',this)" style="margin-top:8px;width:100%;padding:9px;border-radius:var(--r8);background:var(--g);color:#fff;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">✅ Approve three-way deal</button>`
+      btn = `<button onclick="event.stopPropagation();approveThreeWay('${d.claim_id}',this)" style="margin-top:8px;width:100%;padding:9px;border-radius:var(--r8);background:var(--g);color:#fff;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit">✅ Approve three-way deal</button>`
+    } else if (n.type === 'new_request' && d.from_user) {
+      btn = `<div style="display:flex;gap:6px;margin-top:8px">
+        <button onclick="event.stopPropagation();acceptFromNotif('${d.from_user}',this)" style="flex:1;padding:8px;border-radius:var(--r8);background:var(--g);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit">✓ Accept</button>
+        <button onclick="event.stopPropagation();declineFromNotif('${d.from_user}',this)" style="padding:8px 14px;border-radius:var(--r8);background:transparent;color:var(--tx2);border:1px solid var(--bdm);cursor:pointer;font-size:12px;font-family:inherit">Decline</button>
+      </div>`
+      navAction = `onclick="document.getElementById('notif-panel').classList.add('hide');goTab('req')"`
+    } else if (n.type === 'new_message' && d.from_user) {
+      navAction = `onclick="document.getElementById('notif-panel').classList.add('hide');openChatByUserId('${d.from_user}')"`
+    } else if (n.type === 'request_accepted') {
+      navAction = `onclick="document.getElementById('notif-panel').classList.add('hide');goTab('chat')"`
     }
-    return `<div class="notif-item ${n.is_read ? '' : 'unread'}">
+    return `<div class="notif-item ${n.is_read ? '' : 'unread'}" ${navAction} style="${navAction ? 'cursor:pointer' : ''}">
       <div class="notif-ico ${NOTIF_ICO_CLASS[n.type] || 'msg'}">${NOTIF_ICONS[n.type] || '🔔'}</div>
       <div style="flex:1;min-width:0">
         <div class="notif-title">${escHtml(n.title)}</div>
