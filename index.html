@@ -1781,15 +1781,15 @@ sb.auth.onAuthStateChange(async (event, session) => {
       if (myVer !== _authVersion) return
       await splashMinWait
       hideSplash()
-      if (!hasCachedProfile && !ME) {
-        // Can't verify identity — fall back to login
-        await sb.auth.signOut(); return
+      if (e.isTimeout && ME) {
+        // Genuine network slowness + cached profile — show app
+        document.getElementById('app-screen').classList.remove('hide')
+        authCover.classList.add('fade')
+        setTimeout(() => authCover.classList.add('hide'), 300)
+      } else {
+        // Auth error (JWT expired etc.) — sign out cleanly, else-branch shows login
+        await sb.auth.signOut()
       }
-      document.getElementById('app-screen').classList.remove('hide')
-      authCover.classList.add('fade')
-      setTimeout(() => authCover.classList.add('hide'), 300)
-      // Bug 2: don't show error toast on fresh login — user clearly has connectivity
-      if (!ME && event !== 'SIGNED_IN') toast('Connection error — please refresh')
     }
     loadFeed()
     subscribeNotifs()
@@ -1803,11 +1803,13 @@ sb.auth.onAuthStateChange(async (event, session) => {
     try { Object.keys(localStorage).filter(k=>k.startsWith('sw_me_')).forEach(k=>localStorage.removeItem(k)) } catch(e) {}
     ME = null
     hideSplash()
-    // Reset cover in case a previous if-branch left it visible
+    // Use auth-cover to mask any visible content during transition to login
     const ac = document.getElementById('auth-cover')
-    if (ac) { ac.classList.add('hide'); ac.classList.remove('fade') }
+    if (ac) { ac.classList.remove('fade'); ac.classList.remove('hide') }
     document.getElementById('app-screen').classList.add('hide')
     document.getElementById('auth-screen').classList.remove('hide')
+    // Fade cover out to reveal login screen cleanly (no jarring snap)
+    if (ac) setTimeout(() => { ac.classList.add('fade'); setTimeout(() => ac.classList.add('hide'), 280) }, 80)
     const pp = document.getElementById('profpage')
     if (pp) pp.innerHTML = ''
   }
