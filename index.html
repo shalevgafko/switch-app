@@ -1789,6 +1789,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
       } else {
         // Auth error (JWT expired etc.) — sign out cleanly, else-branch shows login
         await sb.auth.signOut()
+        return
       }
     }
     loadFeed()
