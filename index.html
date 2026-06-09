@@ -1712,10 +1712,18 @@ sb.auth.onAuthStateChange(async (event, session) => {
   const myVer = ++_authVersion
   authReady = true
   if (session?.user) {
-    // If JWT is already expired, bail — let Supabase fire SIGNED_OUT after refresh fails.
-    // This prevents the pattern: app shows (stale cache) → SIGNED_OUT fires 5s later → flash to login.
+    // If JWT is already expired, show login immediately — don't wait for Supabase to fire SIGNED_OUT.
+    // (If the refresh token is valid, TOKEN_REFRESHED will fire and transition to app.)
     const expiresAt = session.expires_at || 0
-    if (expiresAt && expiresAt < Math.floor(Date.now() / 1000)) return
+    if (expiresAt && expiresAt < Math.floor(Date.now() / 1000)) {
+      hideSplash()
+      const ac = document.getElementById('auth-cover')
+      if (ac) { ac.classList.remove('fade'); ac.classList.remove('hide') }
+      document.getElementById('app-screen').classList.add('hide')
+      document.getElementById('auth-screen').classList.remove('hide')
+      if (ac) setTimeout(() => { ac.classList.add('fade'); setTimeout(() => ac.classList.add('hide'), 280) }, 80)
+      return
+    }
 
     // auth-cover hides app while profile loads — app-screen revealed only after confirmed
     document.getElementById('auth-screen').classList.add('hide')
